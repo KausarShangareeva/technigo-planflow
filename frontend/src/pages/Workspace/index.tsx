@@ -1,15 +1,25 @@
-import { useRef, useState, useCallback } from "react";
-import { useAuth } from "../../context/AuthContext";
+import { useCallback, useEffect, useRef, useState } from "react";
 import TagIcon from "../../components/TagIcon";
 import { useAvatar } from "../../hooks/useAvatar";
 import UserAvatar from "../../components/UserAvatar";
 import { usePlans } from "./hooks/usePlans";
+import { readStorage, writeStorage } from "../../utils/storage";
 import type { ScheduleEntry } from "./types";
 import styles from "./Workspace.module.css";
 import PDFPlanList from "./components/PDFPlanList";
 import WeekPlan from "./components/WeekPlan";
 
 type Orientation = "vertical" | "horizontal";
+
+interface Draft {
+  schedule: ScheduleEntry[];
+  orientation: Orientation;
+}
+
+const DRAFT_KEY = "planflow_draft";
+
+const loadDraft = (): Draft =>
+  readStorage<Draft>(DRAFT_KEY, { schedule: [], orientation: "vertical" });
 
 function getGreeting(): { emoji: string; text: string } {
   const h = new Date().getHours();
@@ -20,8 +30,6 @@ function getGreeting(): { emoji: string; text: string } {
 }
 
 export default function Workspace() {
-  const { user } = useAuth();
-  const firstName = user?.name?.split(" ")[0] ?? "";
   const { uploadAvatar } = useAvatar();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -36,8 +44,14 @@ export default function Workspace() {
   } = usePlans();
 
   const pageRef = useRef<HTMLDivElement>(null);
-  const [schedule, setSchedule] = useState<ScheduleEntry[]>([]);
-  const [orientation, setOrientation] = useState<Orientation>("vertical");
+  const [draft] = useState(loadDraft);
+  const [schedule, setSchedule] = useState<ScheduleEntry[]>(draft.schedule);
+  const [orientation, setOrientation] = useState<Orientation>(draft.orientation);
+
+  // The table on the screen survives a reload, even before "Save"
+  useEffect(() => {
+    writeStorage(DRAFT_KEY, { schedule, orientation });
+  }, [schedule, orientation]);
 
   const handleScheduleChange = useCallback((newSchedule: ScheduleEntry[]) => {
     setSchedule(newSchedule);
@@ -93,7 +107,7 @@ export default function Workspace() {
       <header className={styles.hero}>
         <div className={styles.heroLeft}>
           <UserAvatar
-            name={firstName}
+            name="PlanFlow"
             size={64}
             isCurrentUser
             showEditOverlay
@@ -112,7 +126,7 @@ export default function Workspace() {
           />
           <div className={styles.heroText}>
             <p className={styles.greeting}>
-              <TagIcon icon={getGreeting().emoji} size={22} /> {getGreeting().text}, <span className={styles.name}>{firstName}</span>
+              <TagIcon icon={getGreeting().emoji} size={22} /> {getGreeting().text}!
             </p>
             <p className={styles.subtitle}>Plan your week</p>
           </div>

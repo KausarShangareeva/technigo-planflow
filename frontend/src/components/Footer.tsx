@@ -6,16 +6,6 @@ import {
   LinkedinIcon,
   Sparkles,
   MessagesSquare,
-  ClipboardList,
-  GraduationCap,
-  Heart,
-  Users,
-  BookMarked,
-  Baby,
-  Lightbulb,
-  Key,
-  Shirt,
-  Library,
 } from "lucide-react";
 import styles from "./Footer.module.css";
 

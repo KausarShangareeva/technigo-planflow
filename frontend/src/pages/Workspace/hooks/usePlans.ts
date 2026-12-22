@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
+import { readStorage, writeStorage } from "../../../utils/storage";
 import type { SavedPlan, ScheduleEntry } from "../types";
 import {
   generatePlanTitle,
@@ -8,19 +9,6 @@ import {
 
 const STORAGE_KEY = "qalamflow_saved_plans";
 const ACTIVE_PLAN_KEY = "qalamflow_active_plan_id";
-
-function loadFromStorage(): SavedPlan[] {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? JSON.parse(raw) : [];
-  } catch {
-    return [];
-  }
-}
-
-function saveToStorage(plans: SavedPlan[]): void {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(plans));
-}
 
 function buildPlanMeta(schedule: ScheduleEntry[], orientation: "vertical" | "horizontal") {
   return {
@@ -33,13 +21,15 @@ function buildPlanMeta(schedule: ScheduleEntry[], orientation: "vertical" | "hor
 }
 
 export function usePlans() {
-  const [plans, setPlans] = useState<SavedPlan[]>(loadFromStorage);
+  const [plans, setPlans] = useState<SavedPlan[]>(() =>
+    readStorage<SavedPlan[]>(STORAGE_KEY, []),
+  );
   const [activePlanId, setActivePlanId] = useState<string | null>(
     localStorage.getItem(ACTIVE_PLAN_KEY),
   );
 
   useEffect(() => {
-    saveToStorage(plans);
+    writeStorage(STORAGE_KEY, plans);
   }, [plans]);
 
   useEffect(() => {

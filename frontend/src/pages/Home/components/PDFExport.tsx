@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useAuth } from "../../../context/AuthContext";
 import CTAButton from "../../../components/CTAButton";
 import TagIcon from "../../../components/TagIcon";
 import TAGS from "../../../json/tags.json";
@@ -55,11 +54,7 @@ const COURSES = [
 ];
 
 // ── Mini schedule preview ────────────────────────────────────────────────────
-function MiniSchedulePreview({
-  orientation: _orientation,
-}: {
-  orientation: Tab;
-}) {
+function MiniSchedulePreview() {
   return (
     <div className={styles.previewPaper}>
       <div className={styles.paper}>
@@ -128,7 +123,6 @@ function MiniSchedulePreview({
 
 // ── Main component ───────────────────────────────────────────────────────────
 export default function PDFExport() {
-  const { user } = useAuth();
   const [active, setActive] = useState<Tab>("vertical");
 
   return (
@@ -163,11 +157,11 @@ export default function PDFExport() {
             active === "horizontal" ? styles.cardLandscape : styles.cardPortrait
           }`}
         >
-          <MiniSchedulePreview orientation={active} />
+          <MiniSchedulePreview />
         </div>
       </div>
 
-      <CTAButton to={user ? "/workspace" : "/register"}>Try It Free</CTAButton>
+      <CTAButton to="/workspace">Try It Free</CTAButton>
     </section>
   );
 }

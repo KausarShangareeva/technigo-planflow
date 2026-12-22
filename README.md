@@ -42,10 +42,10 @@
 
 - **📅 Weekly planner** — subjects and time slots for the whole week
 - **📄 PDF export** — print the plan or save it, portrait or landscape
-- **🔐 Sign-in** — email and password, or Google
+- **💾 No account needed** — plans, reviews and your picture are saved in your browser
 - **🌙 Dark and light mode** — the choice is saved in the browser
-- **💬 Feedback page** — reviews with emoji reactions, shown at once
-- **🗳️ Suggestions** — ideas reach the team by Telegram and email
+- **💬 Feedback page** — your own reviews with emoji reactions
+- **🗳️ Suggestions** — a short form that writes an email to the author
 - **👤 Custom avatar** — upload your own picture
 - **📱 Responsive** — from 320 to 1600 px
 
@@ -57,9 +57,10 @@
 | ----------------- | -------------------------------------------- |
 | **Frontend**      | React 19, TypeScript, Vite 7, React Router 7 |
 | **Styling**       | CSS Modules                                  |
-| **PDF**           | jsPDF                                        |
+| **PDF**           | Browser print to PDF                         |
 | **UI & Icons**    | Lucide React, `emoji-picker-react`           |
-| **Backend**       | Node.js, Express 5                           |
+| **Storage**       | `localStorage`                               |
+| **Backend**       | Node.js, Express 5 (not used online, see below) |
 | **Database**      | MongoDB with Mongoose                        |
 | **Sign-in**       | JWT, bcryptjs, Google OAuth                  |
 | **Notifications** | Telegram Bot API, Nodemailer                 |
@@ -69,14 +70,14 @@
 ## 📁 Project Structure
 
 ```
-project-final-technigo-2026/
+technigo-planflow/
 ├── frontend/src/
-│   ├── pages/          # Home, workspace, feedback, login, register
+│   ├── pages/          # Home, workspace, feedback, suggestions
 │   ├── components/     # Navigation, footer, avatar, buttons
-│   ├── context/        # Auth, avatar and theme
+│   ├── context/        # Avatar and theme
 │   ├── hooks/
-│   └── api/            # Typed fetch client
-├── backend/
+│   └── utils/          # Saving in the browser
+├── backend/            # From the first version, not needed to run the app
 │   ├── server.js       # Express app
 │   ├── controllers/    # Auth, feedback, suggestions
 │   ├── models/         # MongoDB schemas
@@ -93,50 +94,20 @@ project-final-technigo-2026/
 **1. Clone the repository**
 
 ```bash
-git clone https://github.com/KausarShangareeva/project-final-technigo-2026.git
-cd project-final-technigo-2026
+git clone https://github.com/KausarShangareeva/technigo-planflow.git
+cd technigo-planflow
 ```
 
 **2. Install dependencies**
 
 ```bash
-# Frontend
 cd frontend && npm install
-
-# Backend, in a second terminal
-cd backend && npm install
 ```
 
-**3. Configure environment variables**
-
-`backend/.env`
-
-```env
-MONGO_URI=mongodb://localhost:27017/planflow
-JWT_SECRET=a-long-random-string
-PORT=5000
-
-# Optional: notifications about new suggestions
-TELEGRAM_BOT_TOKEN=your-bot-token
-TELEGRAM_CHAT_ID=your-chat-id
-GMAIL_USER=your-gmail-address
-GMAIL_APP_PASSWORD=your-app-password
-```
-
-`frontend/.env`
-
-```env
-VITE_GOOGLE_CLIENT_ID=your-google-client-id
-```
-
-**4. Run both servers**
+**3. Run the dev server**
 
 ```bash
-# Terminal 1: backend, http://localhost:5000
-cd backend && npm run dev
-
-# Terminal 2: frontend, http://localhost:3000
-cd frontend && npm run dev
+npm run dev
 ```
 
 Open **http://localhost:3000**
@@ -149,20 +120,23 @@ Open **http://localhost:3000**
 | --------------------- | --------------- |
 | `/`                   | Home            |
 | `/workspace`          | Weekly planner  |
-| `/feedback`           | Student reviews |
+| `/feedback`           | Your reviews    |
 | `/suggest-project`    | Send an idea    |
-| `/login`, `/register` | Email or Google |
 | `/donate`             | Buy me a coffee |
 
 ---
 
 ## 🧠 How It Works
 
-1. **Sign up or log in** — create an account or use Google
-2. **Build your plan** — add subjects, days and time slots
+1. **Build your plan** — add subjects, days and time slots
+2. **Save it** — it stays in your browser
 3. **Export to PDF** — print or save your week
-4. **Leave feedback** — rate the app
-5. **Suggest a project** — your idea is sent by Telegram and email
+
+### About the backend
+
+The first version, my exam project, had accounts with JWT and Google sign-in, MongoDB
+and notifications by Telegram and email. That code is still in `backend/`. The online
+version now works without a server, so anyone can try it at once.
 
 ---
 

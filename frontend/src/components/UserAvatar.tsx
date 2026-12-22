@@ -1,5 +1,4 @@
 import { useAvatar } from "../hooks/useAvatar";
-import { useAuth } from "../context/AuthContext";
 import styles from "./UserAvatar.module.css";
 
 function dicebearUrl(seed: string) {
@@ -58,12 +57,11 @@ export default function UserAvatar({
   avatarUrl,
 }: Props) {
   const { customAvatar } = useAvatar();
-  const { user } = useAuth();
 
   const src =
     isCurrentUser && customAvatar
       ? customAvatar
-      : avatarUrl || (isCurrentUser && user?.avatar) || dicebearUrl(name);
+      : avatarUrl || dicebearUrl(name);
 
   return (
     <AvatarImage

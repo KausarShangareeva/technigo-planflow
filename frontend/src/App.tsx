@@ -10,11 +10,8 @@ function ScrollToTop() {
 }
 import { ThemeProvider } from "./context/ThemeContext";
 import RootLayout from "./layouts/RootLayout";
-import ProtectedRoute from "./components/ProtectedRoute";
 
 import Home from "./pages/Home";
-const Login = lazy(() => import("./pages/Login"));
-const Register = lazy(() => import("./pages/Register"));
 const Workspace = lazy(() => import("./pages/Workspace"));
 const SuggestProject = lazy(() => import("./pages/SuggestProject"));
 const FeedbackPage = lazy(() => import("./pages/Feedback"));
@@ -28,26 +25,22 @@ export default function App() {
         <ScrollToTop />
         <Suspense fallback={null}>
           <Routes>
-            {/* Auth routes - without layout */}
-            <Route path="login" element={<Login />} />
-            <Route path="register" element={<Register />} />
-
-            {/* Routes with layout */}
             <Route element={<RootLayout />}>
-              {/* Public routes */}
               <Route index element={<Home />} />
               <Route path="suggest-project" element={<SuggestProject />} />
               <Route path="feedback" element={<FeedbackPage />} />
               <Route path="donate" element={<DonatePage />} />
 
-              {/* Protected routes */}
-              <Route element={<ProtectedRoute />}>
+              <Route path="workspace" element={<Workspace />} />
+
+              {/* Old addresses: the app has no accounts any more */}
+              {["login", "register", "dashboard"].map((path) => (
                 <Route
-                  path="dashboard"
+                  key={path}
+                  path={path}
                   element={<Navigate to="/workspace" replace />}
                 />
-                <Route path="workspace" element={<Workspace />} />
-              </Route>
+              ))}
 
               <Route path="*" element={<NotFound />} />
             </Route>

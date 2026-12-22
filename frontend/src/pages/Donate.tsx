@@ -2,7 +2,6 @@ import { useState } from "react";
 import styles from "./Donate.module.css";
 import SectionHeader from "../components/SectionHeader";
 import CTAButton from "../components/CTAButton";
-import TagIcon from "../components/TagIcon";
 
 const COFFEES = [
   {

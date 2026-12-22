@@ -72,29 +72,6 @@
       "cta": "Create my first plan"
     }
   },
-  "auth": {
-    "login": {
-      "title": "Login",
-      "subtitle": "Continue your journey to knowledge",
-      "emailPlaceholder": "Email",
-      "passwordPlaceholder": "Password",
-      "submit": "Log in",
-      "submitting": "Logging in...",
-      "noAccount": "Don't have an account?",
-      "registerLink": "Register"
-    },
-    "register": {
-      "title": "Register",
-      "subtitle": "Start your structured journey to Islamic knowledge",
-      "namePlaceholder": "Name",
-      "emailPlaceholder": "Email",
-      "passwordPlaceholder": "Password",
-      "submit": "Create account",
-      "submitting": "Creating account...",
-      "hasAccount": "Already have an account?",
-      "loginLink": "Log in"
-    }
-  },
   "pwa": {
     "install": {
       "banner": {

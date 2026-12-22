@@ -1,6 +1,5 @@
 ﻿import React from "react";
 import { useCopy } from "../../../hooks/useCopy";
-import { useAuth } from "../../../context/AuthContext";
 import SectionHeader from "../../../components/SectionHeader";
 import CTAButton from "../../../components/CTAButton";
 import {
@@ -306,8 +305,7 @@ const featureIcons = [
 
 export default function FeaturesSection() {
   const { getArray, get } = useCopy();
-  const { user } = useAuth();
-  const features = getArray("home.features.items");
+  const features = getArray<{ title: string }>("home.features.items");
 
   return (
     <section id="features" className={styles.features}>
@@ -349,7 +347,7 @@ export default function FeaturesSection() {
         })}
       </div>
 
-      <CTAButton to={user ? "/workspace" : "/register"}>Get Started Free</CTAButton>
+      <CTAButton to="/workspace">Get Started Free</CTAButton>
     </section>
   );
 }

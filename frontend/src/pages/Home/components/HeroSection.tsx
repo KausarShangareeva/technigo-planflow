@@ -1,5 +1,4 @@
 ﻿import { useState, useEffect } from "react";
-import { useAuth } from "../../../context/AuthContext";
 import { useCopy } from "../../../hooks/useCopy";
 import { ArrowUpRight } from "lucide-react";
 import CTAButton from "../../../components/CTAButton";
@@ -7,7 +6,6 @@ import TagIcon from "../../../components/TagIcon";
 import styles from "./HeroSection.module.css";
 
 export default function HeroSection() {
-  const { user } = useAuth();
   const { get } = useCopy();
 
   const phrases = [
@@ -53,11 +51,7 @@ export default function HeroSection() {
         </h2>
 
         <div className={styles.heroActions}>
-          {user ? (
-            <CTAButton to="/workspace">{get("home.cta.dashboard")}</CTAButton>
-          ) : (
-            <CTAButton to="/register">{get("home.cta.register")} ✨</CTAButton>
-          )}
+          <CTAButton to="/workspace">{get("home.cta.register")} ✨</CTAButton>
           <button
             type="button"
             className={styles.exploreBtn}

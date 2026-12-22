@@ -1,8 +1,6 @@
-import { useState, useEffect, useRef } from "react";
+import { useState } from "react";
 import TagIcon from "../components/TagIcon";
-import { useAuth } from "../context/AuthContext";
-import { ChevronLeft, Sparkles } from "lucide-react";
-import { api } from "../api/client";
+import { ChevronLeft } from "lucide-react";
 import styles from "./SuggestProject.module.css";
 
 const TOPICS = [
@@ -89,66 +87,29 @@ const TOPIC_TAGS: Record<string, string[]> = {
 };
 
 const TOTAL_STEPS = 5;
+const AUTHOR_EMAIL = "kausyarsh@gmail.com";
 
 export default function SuggestProject() {
-  const { user } = useAuth();
   const [step, setStep] = useState(1);
   const [topic, setTopic] = useState("");
   const [timeline, setTimeline] = useState("");
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
-  const [name, setName] = useState(user?.name.split(" ")[0] ?? "");
+  const [name, setName] = useState("");
   const [contact, setContact] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
-  const [progress, setProgress] = useState(0);
-  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  async function handleSubmit() {
-    setIsSubmitting(true);
-    setProgress(0);
-
-    // Start visual progress bar
-    intervalRef.current = setInterval(() => {
-      setProgress((p) => {
-        if (p >= 95) {
-          clearInterval(intervalRef.current!);
-          return 95;
-        }
-        return p + 1;
-      });
-    }, 30);
-
-    const minDelay = new Promise((resolve) => setTimeout(resolve, 3000));
-
-    try {
-      await Promise.all([
-        api.post("/suggestions", {
-          name,
-          email: contact,
-          projectType: topic,
-          title: selectedTags.join(", ") || topic,
-          details: `Timeline: ${timeline}\nContact: ${contact}\nTags: ${selectedTags.join(", ")}`,
-        }),
-        minDelay,
-      ]);
-    } catch {
-      await minDelay;
-    } finally {
-      clearInterval(intervalRef.current!);
-      setProgress(100);
-      setTimeout(() => {
-        setIsSubmitting(false);
-        setIsSuccess(true);
-      }, 600);
-    }
-  }
-
-  useEffect(
-    () => () => {
-      if (intervalRef.current) clearInterval(intervalRef.current);
-    },
-    [],
-  );
+  // There is no server: the idea opens as a ready email to the author
+  const mailLink = () => {
+    const subject = `PlanFlow idea: ${selectedTags.join(", ") || topic}`;
+    const body = [
+      `Name: ${name}`,
+      `Contact: ${contact}`,
+      `Topic: ${topic}`,
+      `Tags: ${selectedTags.join(", ")}`,
+      `Timeline: ${timeline}`,
+    ].join("\n");
+    return `mailto:${AUTHOR_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  };
 
   function toggleTag(tag: string) {
     setSelectedTags((prev) =>
@@ -163,57 +124,19 @@ export default function SuggestProject() {
           <TagIcon icon="💡" size={18} /> Community ideas
         </div>
         <p className={styles.heroMention}>
-          {user ? (
-            <>
-              Hi,{" "}
-              <span className={styles.brand}>{user.name.split(" ")[0]}</span>{" "}
-              <TagIcon icon="👋" size={20} />
-              <TagIcon icon="😁" size={20} />
-            </>
-          ) : (
-            <>
-              Hello there <TagIcon icon="👋" size={20} />
-            </>
-          )}
+          Hello there <TagIcon icon="👋" size={20} />
         </p>
         <h2 className={styles.heroTitle}>
           Got an idea for a <br />
           <span className={styles.brand}>new project?</span>
         </h2>
         <p className={styles.heroSubtitle}>
-          {user ? "I'd love to hear them!" : "Share it with us!"}
+          Share it with me!
         </p>
       </header>
 
       <div className={styles.cardCenter}>
         <div className={styles.surveyCard}>
-          {/* Loading screen */}
-          {isSubmitting && (
-            <div className={styles.loadingScreen}>
-              <div className={styles.loadingIconWrap}>
-                <Sparkles size={32} strokeWidth={1.5} />
-              </div>
-              <h3 className={styles.loadingTitle}>
-                {name ? (
-                  <>
-                    <span className={styles.brand}>{name}</span>, your project
-                    idea looks great 🙂
-                  </>
-                ) : (
-                  "Your project idea looks great 🙂"
-                )}
-              </h3>
-
-              <div className={styles.progressTrackBar}>
-                <div
-                  className={styles.progressFill}
-                  style={{ width: `${progress}%` }}
-                />
-              </div>
-              <span className={styles.progressPct}>{progress}%</span>
-            </div>
-          )}
-
           {/* Success screen */}
           {isSuccess && (
             <div className={styles.loadingScreen}>
@@ -231,15 +154,16 @@ export default function SuggestProject() {
                   <polyline points="20 6 9 17 4 12" />
                 </svg>
               </div>
-              <h3 className={styles.loadingTitle}>Got it! 🎉</h3>
+              <h3 className={styles.loadingTitle}>Your email is ready 🎉</h3>
               <p className={styles.loadingSub}>
-                I'll review your request and get back to you soon
+                Press Send in your mail app. Nothing opened? Write to{" "}
+                <a href={`mailto:${AUTHOR_EMAIL}`}>{AUTHOR_EMAIL}</a>
               </p>
             </div>
           )}
 
           {/* Survey steps */}
-          {!isSubmitting && !isSuccess && (
+          {!isSuccess && (
             <>
               {/* Progress + back */}
               <div className={styles.surveyTop}>
@@ -417,9 +341,12 @@ export default function SuggestProject() {
                     <button
                       className={styles.submitIdeaBtn}
                       disabled={!name.trim() || !contact.trim()}
-                      onClick={handleSubmit}
+                      onClick={() => {
+                        window.location.href = mailLink();
+                        setIsSuccess(true);
+                      }}
                     >
-                      Let's bring your idea to life 🚀
+                      Write the email 🚀
                     </button>
                   </div>
                 </div>
